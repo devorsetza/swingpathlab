@@ -147,7 +147,7 @@ table.lbt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px}.
 </main>
 <footer class="wrap" id="foot"></footer>
 <div id="gtip" role="tooltip"></div>
-<script src="data.js?v=1798623461"></script>
+<script src="data.js?v=1798623887"></script>
 <script>
 const ALL=window.SWINGLAB_DATA||null;
 const XWM=(()=>{if(!ALL.modes)return null;let m=new URLSearchParams(location.search).get('xw');try{if(!m)m=localStorage.getItem('xwmode')}catch(e){}
@@ -200,7 +200,7 @@ const DEF={
  aa:"How upward-angled the bat is when it makes contact with the ball, from the dugout's POV",
  tilt:"How downward-angled the bat is during the swing, from the pitcher's POV",
  depth:"How far behind the front edge of home plate a hitter stands pre-pitch",
- path:"How close his swing path already is to the best one for him: the percentile of how little a change in swing length, attack angle, or tilt would add. Lower means more to gain.",
+ path:"How close his swing path already is to the best one for him: the percentile of how little a change in swing length, attack angle, or tilt would add.",
 };
 const LEV={
  L:{name:'swing length',up:'Longer swing',down:'Shorter swing',unit:' ft',d:2,
@@ -349,7 +349,7 @@ function show(p,push=true,side){
  $('psub').innerHTML=`<div>${[handed,p.height?hft(p.height):null,p.n.toLocaleString()+' swings'].filter(Boolean).join(' | ')}</div>`
  const tabs=$('sidetabs');if(p._base){tabs.style.display='inline-flex';tabs.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.s===p._side);b.onclick=()=>show(p._base,false,b.dataset.s)})}else tabs.style.display='none'
  drawApproach(p)
- $('metrics').innerHTML=metric('Path efficiency',ord(pctN(p.path_eff)),'percentile',p.path_eff,'Lower = more to gain',DEF.path,'pe')+metric('Swing acceleration',p.accel.toFixed(1),'g',p.accel_pct,pctTxt(p.accel_pct),DEF.accel,true)+
+ $('metrics').innerHTML=metric('Path efficiency',ord(pctN(p.path_eff)),'percentile',p.path_eff,'&nbsp;',DEF.path,'pe')+metric('Swing acceleration',p.accel.toFixed(1),'g',p.accel_pct,pctTxt(p.accel_pct),DEF.accel,true)+
   metric('Bat speed',p.bat_speed.toFixed(1),'mph',p.bs_pct,null,DEF.bs)+metric('Swing length',p.length.toFixed(2),'ft',p.len_pct,null,DEF.len)+
   metric('Attack angle',p.aa.toFixed(1),'°',p.aa_pct,null,DEF.aa)+metric('Swing tilt',p.tilt.toFixed(1),'°',p.tilt_pct,null,DEF.tilt);
  const vals={L:p.length,aa:p.aa,tl:p.tilt,D:p.depth};
