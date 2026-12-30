@@ -37,7 +37,7 @@ button{font:inherit;cursor:pointer}.btn{padding:8px 12px;border:1px solid var(--
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .m{position:relative}.m .k{color:var(--ink2);font-size:12.5px;display:flex;justify-content:space-between;gap:6px}.m .v{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.m .v small{font-size:13px;color:var(--ink2);font-weight:500;margin-left:3px}
 .pbar{height:6px;background:#eef0f3;border-radius:3px;margin-top:8px;position:relative}.pbar i{position:absolute;top:-3px;width:12px;height:12px;border-radius:50%;background:var(--ink);border:2px solid #fff;box-shadow:0 0 0 1px var(--ink);margin-left:-6px}
-.m .p{color:var(--ink3);font-size:12px;margin-top:6px}.m.accent{border-color:#cfe0f6;background:#f6f9fe}
+.m .p{color:var(--ink3);font-size:12px;margin-top:6px}.m.accent{border-color:#cfe0f6;background:#f6f9fe}.m.pe{border-color:#9fdbe8;background:#e4f6fa}.m.pe .pbar{background:#cdebf2}.m.pe .pbar i{background:#0086a3;box-shadow:0 0 0 1px #0086a3}
 .tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;border:1px solid #c9ccd2;color:var(--ink3);font-size:11px;font-weight:700;cursor:help;flex:none;background:#fff}
 .tip:hover,.tip:focus{color:var(--ink);border-color:var(--ink);outline:none}
 .tip .bub{display:none}
@@ -138,16 +138,16 @@ table.lbt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px}.
 </main>
 <main class="wrap" id="lb">
   <section class="hero"><h1>Leaderboard</h1>
-    <div class="intro"><p style="margin:0">Every qualified hitter, ranked by how much the model thinks his swing and stance leave on the table. Click a row to open the player.</p>
+    <div class="intro"><p style="margin:0">Every qualified hitter, ranked by how much the model thinks his swing leaves on the table. Click a row to open the player.</p>
 </div></section>
-  <div class="lbctl"><div class="seg" id="lbboard" role="tablist" aria-label="Which leaderboard"><button data-v="gains" class="on">Gains</button><button data-v="changes">Recommended changes</button></div></div>
+  <div class="lbctl"><div class="seg" id="lbboard" role="tablist" aria-label="Which leaderboard"><button data-v="gains" class="on">Rankings</button><button data-v="changes">Recommended changes</button></div></div>
   <div class="lbctl"><input id="lbq" placeholder="Filter by name…" aria-label="Filter leaderboard"><div class="seg" id="lbside"><button data-b="" class="on">All</button><button data-b="R">Bats R</button><button data-b="L">Bats L</button><button data-b="S">Switch</button></div><select id="lbarch" aria-label="Filter by approach"><option value="">All approaches</option></select><span class="muted" id="lbcount"></span></div>
   <div class="lbtop" id="lbtop" aria-hidden="true"><div></div></div>
   <div class="lbwrap" id="lbwrap"><table class="lbt" id="lbt"></table></div>
 </main>
 <footer class="wrap" id="foot"></footer>
 <div id="gtip" role="tooltip"></div>
-<script src="data.js?v=1798622414"></script>
+<script src="data.js?v=1798623461"></script>
 <script>
 const ALL=window.SWINGLAB_DATA||null;
 const XWM=(()=>{if(!ALL.modes)return null;let m=new URLSearchParams(location.search).get('xw');try{if(!m)m=localStorage.getItem('xwmode')}catch(e){}
@@ -200,6 +200,7 @@ const DEF={
  aa:"How upward-angled the bat is when it makes contact with the ball, from the dugout's POV",
  tilt:"How downward-angled the bat is during the swing, from the pitcher's POV",
  depth:"How far behind the front edge of home plate a hitter stands pre-pitch",
+ path:"How close his swing path already is to the best one for him: the percentile of how little a change in swing length, attack angle, or tilt would add. Lower means more to gain.",
 };
 const LEV={
  L:{name:'swing length',up:'Longer swing',down:'Shorter swing',unit:' ft',d:2,
@@ -324,7 +325,7 @@ function diag(key,v0,c){const W=210,H=106,G='#16181d',O='#00B4D8',rad=d=>d*Math.
   const plate=`<path d="M ${px} ${py-h} L ${px} ${py+h} L ${px-h} ${py+h} L ${px-2*h} ${py} L ${px-h} ${py-h} Z" fill="#fff" stroke="#bbb"/>`
   return box(plate+`<line x1="${px}" y1="${y-12}" x2="${px}" y2="${py+h+4}" stroke="#ddd" stroke-dasharray="3 3"/><text x="${W-6}" y="10" font-size="6.5" fill="#9aa0a8" text-anchor="end">pitcher →</text><circle cx="${hx(v0)}" cy="${y}" r="6" fill="${G}"/><circle cx="${hx(v1)}" cy="${y}" r="6" fill="none" stroke="${O}" stroke-width="2.5"/><text x="6" y="10" font-size="6.5" fill="${G}">hips, from above</text>`)}
  return ''}
-function metric(k,v,unit,p,sub,t,accent){return `<div class="card m${accent?' accent':''}"><div class="k"><span>${k}</span>${tip(t)}</div><div class="v">${v}<small>${unit}</small></div><div class="pbar"><i style="left:${(p*100).toFixed(1)}%"></i></div><div class="p">${sub||pctTxt(p)}</div></div>`}
+function metric(k,v,unit,p,sub,t,accent){return `<div class="card m${accent===true?' accent':accent?' '+accent:''}"><div class="k"><span>${k}</span>${tip(t)}</div><div class="v">${v}<small>${unit}</small></div><div class="pbar"><i style="left:${(p*100).toFixed(1)}%"></i></div><div class="p">${sub||pctTxt(p)}</div></div>`}
 const apFmt=(f,v)=>v==null?'·':AP.fmt[f]==='pct'?(v*100).toFixed(1)+'%':AP.fmt[f]==='mph'?v.toFixed(1)+' mph':v.toFixed(1)+' ft/s'
 const PID=Object.fromEntries(P.map(p=>[p.id,p]))
 function drawApproach(p){const el=$('apcard'),a=apOf(p)
@@ -345,13 +346,12 @@ function show(p,push=true,side){
  cur=p;if(push)history.replaceState(null,'','#'+p.id);$('q').value='';
  $('pname').textContent=p.name;document.querySelector('#namebar .wrap').textContent=p.name;
  const handed=p._side?(p._side==='L'?'LHB':'RHB')+' (switch hitter)':p.bats==='S'?'Switch hitter':p.bats==='L'?'LHB':'RHB'
- $('psub').innerHTML=`<div>${[handed,p.height?hft(p.height):null,p.n.toLocaleString()+' swings'].filter(Boolean).join(' | ')}</div><div>Path efficiency: ${ord(pctN(p.path_eff))} percentile</div>`
+ $('psub').innerHTML=`<div>${[handed,p.height?hft(p.height):null,p.n.toLocaleString()+' swings'].filter(Boolean).join(' | ')}</div>`
  const tabs=$('sidetabs');if(p._base){tabs.style.display='inline-flex';tabs.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.s===p._side);b.onclick=()=>show(p._base,false,b.dataset.s)})}else tabs.style.display='none'
  drawApproach(p)
- $('metrics').innerHTML=metric('Swing acceleration',p.accel.toFixed(1),'g',p.accel_pct,pctTxt(p.accel_pct),DEF.accel,true)+
+ $('metrics').innerHTML=metric('Path efficiency',ord(pctN(p.path_eff)),'percentile',p.path_eff,'Lower = more to gain',DEF.path,'pe')+metric('Swing acceleration',p.accel.toFixed(1),'g',p.accel_pct,pctTxt(p.accel_pct),DEF.accel,true)+
   metric('Bat speed',p.bat_speed.toFixed(1),'mph',p.bs_pct,null,DEF.bs)+metric('Swing length',p.length.toFixed(2),'ft',p.len_pct,null,DEF.len)+
-  metric('Attack angle',p.aa.toFixed(1),'°',p.aa_pct,null,DEF.aa)+metric('Swing tilt',p.tilt.toFixed(1),'°',p.tilt_pct,null,DEF.tilt)+
-  metric('Stance depth',p.depth.toFixed(1),'in',p.depth_pct,`${pctTxt(p.depth_pct)}${p.has_stance?'':' (league avg: no stance data)'}`,DEF.depth);
+  metric('Attack angle',p.aa.toFixed(1),'°',p.aa_pct,null,DEF.aa)+metric('Swing tilt',p.tilt.toFixed(1),'°',p.tilt_pct,null,DEF.tilt);
  const vals={L:p.length,aa:p.aa,tl:p.tilt,D:p.depth};
  const row=l=>{const T=LEV[l.key],c=l.change;
   const capv=(D.caps||[])[['L','aa','tl','D'].indexOf(l.key)],atCap=l.range&&l.range[0]===l.range[1]&&capv&&Math.abs(Math.abs(l.range[0])-capv)<1e-6
@@ -569,7 +569,6 @@ const LBC=[
  {k:'path_eff',t:'Path efficiency',f:p=>`<span class="cellbar" style="width:${Math.round(p.path_eff*60)}px"></span>${ord(pctN(p.path_eff))}`,v:p=>p.path_eff,tip:'Percentile of how little a swing change (length, attack angle, tilt) would add for him.'},
  {k:'top',t:'Biggest change',f:p=>topChange(p),v:p=>topChange(p)},
  {k:'arch',t:'Approach',f:p=>{const a=apOf(p);return a?APC[a.c].name:'<span class="muted">·</span>'},v:p=>{const a=apOf(p);return a?APC[a.c].name:'~'},tip:'His approach archetype: how he swings, misses, hits, and runs, apart from his swing mechanics. Click a player to see his most similar hitters.'},
- {k:'depth',t:'Stance depth',f:p=>p.depth.toFixed(0)+' in',v:p=>p.depth,num:1,tip:DEF.depth},
  {k:'bat_speed',t:'Bat speed',f:p=>p.bat_speed.toFixed(1),v:p=>p.bat_speed,num:1},
 ];
 function topChange(p){const sc={L:1/0.1,aa:1/1,tl:1/1,D:1/1};let best=null;p.levers.forEach(l=>{if(l.change===0||l.key==='D')return;const s=Math.abs(l.change)*sc[l.key]*(l.conf==='strong'?3:l.conf==='moderate'?2:1);if(!best||s>best.s)best={l,s}});
