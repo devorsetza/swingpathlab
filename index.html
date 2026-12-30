@@ -147,7 +147,7 @@ table.lbt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px}.
 </main>
 <footer class="wrap" id="foot"></footer>
 <div id="gtip" role="tooltip"></div>
-<script src="data.js?v=1798625494"></script>
+<script src="data.js?v=1798627229"></script>
 <script>
 const ALL=window.SWINGLAB_DATA||null;
 const XWM=(()=>{if(!ALL.modes)return null;let m=new URLSearchParams(location.search).get('xw');try{if(!m)m=localStorage.getItem('xwmode')}catch(e){}
@@ -560,7 +560,7 @@ window.addEventListener('resize',()=>{drawBars()});
 const LBC=[
  {k:'rank',t:'#',f:(p,i)=>i+1,num:1,nosort:1},
  {k:'name',t:'Player',f:p=>`<div class="pnm" title="${p.name}"><b>${p.name}</b> <span class="muted">${p.bats}</span></div>`,v:p=>p.name},
- {k:'boost_xwoba',t:'Projected boost',f:p=>`<b>${p.boost_xwoba>=0?'+':''}${p.boost_xwoba.toFixed(1)}</b>`,v:p=>p.boost_xwoba,num:1,tip:'Expected gain from his recommended swing change, in '+XWN+' points per PA.'},
+ {k:'boost_xwoba',t:'Projected boost',f:p=>`<b>${p.boost_xwoba>=0?'+':''}${p.boost_xwoba.toFixed(1)}</b>`,v:p=>p.boost_xwoba,num:1,tip:'Expected gain from all recommended swing changes, in '+XWN+' points per PA.'},
  {k:'accel_pct',t:'Accel %ile',f:p=>ord(pctN(p.accel_pct)),v:p=>p.accel_pct,num:1,tip:'Percentile of h'+DEF.accel.slice(1)},
  {k:'path_eff',t:'Path efficiency',f:p=>`<span class="cellbar" style="width:${Math.round(p.path_eff*60)}px"></span>${ord(pctN(p.path_eff))}`,v:p=>p.path_eff,tip:'Percentile of how little a swing change (length, attack angle, tilt) would add for him.'},
  {k:'top',t:'Biggest change',f:p=>topChange(p),v:p=>topChange(p)},
@@ -574,15 +574,20 @@ let lbSort={k:'boost_xwoba',dir:-1},lbSide='';
 const chgCell=(p,key)=>{const l=p.levers.find(x=>x.key===key),T=LEV[key];if(!l||l.change===0)return '<span class="muted">no change</span>'
  const up=l.change>0,r=l.range&&l.range[0]!==l.range[1]?`<div class="rg2">${fmt(l.range[0],T.d)} to ${fmt(l.range[1],T.d)}</div>`:''
  return `<span class="chg2 ${up?'up':'dn'}">${up?'▲':'▼'} ${fmt(l.change,T.d)}${T.unit.trim()==='ft'?' ft':T.unit.trim()==='in'?' in':T.unit}</span>${r}`}
+const valOf=(p,key)=>{const g=p.gains&&p.gains[key];return g?g[0]*p.spp:null}
+const valCell=(p,key)=>{const v=valOf(p,key),l=p.levers.find(x=>x.key===key);if(v===null||!l||l.change===0)return '<span class="muted">·</span>';return fmt(v,1)}
 const chgVal=(p,key)=>{const l=p.levers.find(x=>x.key===key);return l?l.change:0}
 const confTag=(p,key)=>{const l=p.levers.find(x=>x.key===key);return l&&l.change!==0&&l.conf==='weak'?' <span class="muted" title="weak hint">(hint)</span>':''}
 const LBC2=[
  {k:'rank',t:'#',f:(p,i)=>i+1,num:1,nosort:1},
  {k:'name',t:'Player',f:p=>`<div class="pnm" title="${p.name}"><b>${p.name}</b> <span class="muted">${p.bats}</span></div>`,v:p=>p.name},
- {k:'boost_xwoba',t:'Projected boost',f:p=>`<b>${fmt(p.boost_xwoba,1)}</b>`,v:p=>p.boost_xwoba,num:1,tip:'Expected gain from his recommended swing change, in '+XWN+' points per PA.'},
+ {k:'boost_xwoba',t:'Projected boost',f:p=>`<b>${fmt(p.boost_xwoba,1)}</b>`,v:p=>p.boost_xwoba,num:1,tip:'Expected gain from all recommended swing changes, in '+XWN+' points per PA.'},
  {k:'c_tl',t:'Swing tilt',f:p=>chgCell(p,'tl'),v:p=>chgVal(p,'tl'),num:1,tip:'Recommended tilt change in degrees. ▲ steeper, ▼ flatter. The small numbers are the range of sizes that are about as good.'},
+ {k:'v_tl',t:'Swing tilt value',f:p=>valCell(p,'tl'),v:p=>valOf(p,'tl')??-1e9,num:1,tip:'Expected gain from recommended change in swing tilt, in '+XWN+' points per PA.'},
  {k:'c_aa',t:'Attack angle',f:p=>chgCell(p,'aa'),v:p=>chgVal(p,'aa'),num:1,tip:'Recommended attack angle change in degrees. ▲ more uphill, ▼ flatter.'},
+ {k:'v_aa',t:'Attack angle value',f:p=>valCell(p,'aa'),v:p=>valOf(p,'aa')??-1e9,num:1,tip:'Expected gain from recommended change in attack angle, in '+XWN+' points per PA.'},
  {k:'c_L',t:'Swing length',f:p=>chgCell(p,'L'),v:p=>chgVal(p,'L'),num:1,tip:'Recommended swing length change in feet. ▲ longer, ▼ shorter.'},
+ {k:'v_L',t:'Swing length value',f:p=>valCell(p,'L'),v:p=>valOf(p,'L')??-1e9,num:1,tip:'Expected gain from recommended change in swing length, in '+XWN+' points per PA.'},
  {k:'arch',t:'Approach',f:p=>{const a=apOf(p);return a?APC[a.c].name:'<span class="muted">·</span>'},v:p=>{const a=apOf(p);return a?APC[a.c].name:'~'}},
 ]
 if(!AP){for(const C of [LBC,LBC2]){const i=C.findIndex(c=>c.k==='arch');if(i>=0)C.splice(i,1)}}
