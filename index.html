@@ -147,7 +147,7 @@ table.lbt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px}.
 </main>
 <footer class="wrap" id="foot"></footer>
 <div id="gtip" role="tooltip"></div>
-<script src="data.js?v=1798610039"></script>
+<script src="data.js?v=1798611367"></script>
 <script>
 const ALL=window.SWINGLAB_DATA||null;
 const XWM=(()=>{if(!ALL.modes)return null;let m=new URLSearchParams(location.search).get('xw');try{if(!m)m=localStorage.getItem('xwmode')}catch(e){}
@@ -400,7 +400,7 @@ function depthCallout(p){const n=Math.abs(p.dD_both),num=String(Number(n.toFixed
 // ---------------- animation
 const A={now:null,tgt:null,t:0,playing:true,speed:.25,yaw:0,pitch:.12,view:'face',layout:'side',last:null,same:false,hl:null,ortho:false};
 // yaw 0 looks from the 1B side, yaw pi from the 3B side, yaw -pi/2 from behind the plate
-const VIEWS={face:[-Math.PI/2,.12],b1:[0,.04],b3:[Math.PI,.04],top:[-Math.PI/2,1.35],behind:[-Math.PI/2,0]};
+const VIEWS={face:[Math.PI/2,.12],b1:[0,.04],b3:[Math.PI,.04],top:[-Math.PI/2,1.35],behind:[-Math.PI/2,0]};
 function prep(fr,mir,extraX){const sx=extraX||0;return fr.map(F=>F.map(p=>[p[0]+sx,(mir?-1:1)*p[1],p[2]]))}
 function setupAnim(){const p=cur,mir=p.bats==='L';
  const dD=p.levers[3].change, dDboth=p.dD_both;
@@ -503,7 +503,7 @@ $('contact').onclick=()=>{if(!A.now)return;A.t=Math.min(1,CONTACT/(A.now.length-
 $('play').onclick=()=>{A.playing=!A.playing;$('play').textContent=A.playing?'❚❚ Pause':'▶ Play'};
 $('scrub').oninput=e=>{A.t=e.target.value/1000;A.playing=false;$('play').textContent='▶ Play'};
 const segSet=(id,attr,fn)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{document.querySelectorAll(`#${id} button`).forEach(z=>z.classList.remove('on'));b.classList.add('on');fn(b.dataset[attr])});
-function setView(v){A.view=v;A.ortho=false;[A.yaw,A.pitch]=VIEWS[v];if(cur&&cur.bats==='L'&&(v==='face'||v==='top'||v==='behind'))A.yaw=-A.yaw
+function setView(v){A.view=v;A.ortho=false;[A.yaw,A.pitch]=VIEWS[v];if(cur&&cur.bats==='L'&&v==='behind')A.yaw=-A.yaw
  document.querySelectorAll('#view button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
 segSet('speed','s',v=>A.speed=+v);segSet('view','v',setView);segSet('layout','l',v=>A.layout=v);
 segSet('hl','h',v=>{A.hl=A.hl===v?null:v;document.querySelectorAll('#hl button').forEach(b=>b.classList.toggle('on',b.dataset.h===A.hl))
