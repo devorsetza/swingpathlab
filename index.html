@@ -10,7 +10,7 @@
 <meta name="twitter:creator" content="@AlexDevMLB">
 <meta name="twitter:image" content="https://devorsetza.github.io/swingpathlab/swingpath_homephoto.png">
 <meta name="twitter:image:alt" content="A hitter's current swing next to his recommended swing, with swing tilt marked on each">
-<meta name="description" content="Pick any MLB hitter: see his swing acceleration, bat path, and stance, and the recommended changes to them, animated with swings generated from motion-capture data.">
+<meta name="description" content="Pick any MLB hitter: see his swing acceleration, bat path, and stance, and the swing changes recommended for him, animated with swings generated from motion-capture data.">
 <style>
 :root{--ink:#16181d;--ink2:#596070;--ink3:#8b919c;--line:#e4e6ea;--bg:#f7f7f5;--card:#fff;--now:#16181d;--tgt:#00B4D8;--blue:#2a7de1;--strong:#1f7a50;--strongbg:#e5f4ec;--mod:#8a5a12;--modbg:#fbf0dc;--weak:#5d6370;--weakbg:#eef0f3}
 *{box-sizing:border-box}html,body{margin:0}body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
@@ -58,7 +58,7 @@ h2{font-size:17px;margin:0 0 10px;letter-spacing:-.01em}
 .dotsw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .barhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.barhead>div:first-child{flex:1;min-width:0}#barlev{flex-shrink:0}#barlev button{white-space:nowrap}@media(max-width:640px){.barhead{flex-wrap:wrap}.barhead>div:first-child{flex:1 1 100%}#barlev{flex-shrink:1;margin-left:0;overflow-x:auto;max-width:100%}}#barlev{margin-left:auto}.barhead h2{margin-bottom:6px}
 .h2sub{font-size:13.5px;color:var(--ink2);margin:-4px 0 12px}
-.scen{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 12px}.scenote{grid-column:1/-1;font-size:12.5px;color:var(--ink2);background:#f6f9fe;border:1px solid #dbe7f7;border-radius:10px;padding:8px 12px}@media(max-width:620px){.scen{grid-template-columns:repeat(2,1fr)}}
+.scen{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 12px}.scenote{grid-column:1/-1;font-size:12.5px;color:var(--ink2);background:#f6f9fe;border:1px solid #dbe7f7;border-radius:10px;padding:8px 12px}@media(max-width:620px){.scen{grid-template-columns:repeat(2,1fr)}}
 .scen button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.scen button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .scen .t{font-size:12.5px;color:var(--ink2);font-weight:600}.scen .g{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}.scen .s{font-size:11.5px;color:var(--ink3)}
 .lever{border-top:1px solid var(--line);padding:12px 0}.lever:first-of-type{border-top:0;padding-top:2px}
@@ -132,7 +132,7 @@ table.lbt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px}.
 
     </div>
     <div class="card barscard"><div class="barhead"><div><h2 id="bars-title">Impact of tilt increase</h2><div class="h2sub" id="bars-sub">Estimated for a hitter with his acceleration</div></div>
-      <div class="seg" id="barlev"><button data-k="tl" class="on">Tilt</button><button data-k="L">Length</button><button data-k="aa">Attack angle</button><button data-k="D">Depth</button><button data-k="all">All</button></div></div>
+      <div class="seg" id="barlev"><button data-k="tl" class="on">Tilt</button><button data-k="L">Length</button><button data-k="aa">Attack angle</button><button data-k="all">All</button></div></div>
       <canvas id="bars"></canvas></div>
   </section>
 </main>
@@ -147,7 +147,7 @@ table.lbt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px}.
 </main>
 <footer class="wrap" id="foot"></footer>
 <div id="gtip" role="tooltip"></div>
-<script src="data.js?v=1798611367"></script>
+<script src="data.js?v=1798622414"></script>
 <script>
 const ALL=window.SWINGLAB_DATA||null;
 const XWM=(()=>{if(!ALL.modes)return null;let m=new URLSearchParams(location.search).get('xw');try{if(!m)m=localStorage.getItem('xwmode')}catch(e){}
@@ -173,6 +173,7 @@ function genSwing(an,useRec){const S=ALL.swings[an.tpl],z=useRec?an.rec:an.now,k
  return out}
 if(ALL.pbase)Object.values(ALL.modes).forEach(m=>{m.players=m.players.map(p=>{const q=Object.assign({},ALL.pbase[p.id],p)
  if(q.what&&ALL.comp_names)for(const k in q.what)if(Array.isArray(q.what[k]))q.what[k]=Object.fromEntries(ALL.comp_names.map((n,i)=>[n,q.what[k][i]]))
+ if(q.gains&&q.gains.swing&&q.spp)q.boost_xwoba=Math.round(q.gains.swing[0]*q.spp*10)/10
  return q})})
 const D=ALL.modes?Object.assign({},ALL,ALL.modes[XWM]):ALL;
 if(ALL.approach&&ALL.approach.labels.hr)Object.assign(ALL.approach.labels,{hr:'HR per ball in play',xbh:'2B + 3B per ball in play'})
@@ -189,7 +190,7 @@ const pctTxt=p=>ord(pctN(p))+' percentile';
 const P=D.players, byId={};P.forEach(p=>byId[p.id]=p);
 const J={};D.joints.forEach((j,i)=>J[j]=i);
 const CONTACT=Math.round(D.pre*D.fps);
-let cur=null,scen='both';
+let cur=null,scen='swing';
 
 // ---------------- definitions (tooltips + lever text)
 const DEF={
@@ -344,7 +345,7 @@ function show(p,push=true,side){
  cur=p;if(push)history.replaceState(null,'','#'+p.id);$('q').value='';
  $('pname').textContent=p.name;document.querySelector('#namebar .wrap').textContent=p.name;
  const handed=p._side?(p._side==='L'?'LHB':'RHB')+' (switch hitter)':p.bats==='S'?'Switch hitter':p.bats==='L'?'LHB':'RHB'
- $('psub').innerHTML=`<div>${[handed,p.height?hft(p.height):null,p.n.toLocaleString()+' swings'].filter(Boolean).join(' | ')}</div><div>Path efficiency: ${ord(pctN(p.path_eff))} percentile</div><div>Stance efficiency: ${ord(pctN(p.stance_eff))} percentile</div>`
+ $('psub').innerHTML=`<div>${[handed,p.height?hft(p.height):null,p.n.toLocaleString()+' swings'].filter(Boolean).join(' | ')}</div><div>Path efficiency: ${ord(pctN(p.path_eff))} percentile</div>`
  const tabs=$('sidetabs');if(p._base){tabs.style.display='inline-flex';tabs.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.s===p._side);b.onclick=()=>show(p._base,false,b.dataset.s)})}else tabs.style.display='none'
  drawApproach(p)
  $('metrics').innerHTML=metric('Swing acceleration',p.accel.toFixed(1),'g',p.accel_pct,pctTxt(p.accel_pct),DEF.accel,true)+
@@ -368,16 +369,16 @@ function show(p,push=true,side){
   const apA=apOf(p),plNote=l.key==='tl'&&apA&&apA.pl>=AP.pl_cut?`<div class="chg" style="margin-top:4px"><b>His approach:</b> pull-and-lift hitters like him have tended to get more out of a steeper tilt than other hitters. That pattern held up in every test, but the advice above doesn't lean on it, because building approach into the advice didn't predict real changes better.</div>`:''
   const dg=diag(l.key,vals[l.key],c)
   return `<div class="lever"><div class="row1"><div><div class="what">${head}</div><div class="chg">${to}</div></div>${pill}</div>${dg?`<div class="dgw">${dg}</div>`:''}</div>`};
- $('levers').innerHTML=p.levers.map((l,i)=>`<div class="lvw">${i===0?'<div class="sec">Swing</div>':i===3?'<div class="sec">Stance</div>':''}${row(l)}</div>`).join('');
+ $('levers').innerHTML=p.levers.filter(l=>l.key!=='D').map((l,i)=>`<div class="lvw">${i===0?'<div class="sec">Swing</div>':''}${row(l)}</div>`).join('');
  drawScen();setupAnim();drawBars();
  document.title=`${p.name} · Swing Path Lab`;
 }
-const SC={orig:'Original',box:'Stance only',swing:'Swing only',both:'Swing + stance'};
+const SC={orig:'Original',swing:'Recommended'};
 function drawScen(){const p=cur;const g=p.gains;
  const card=(k,gg)=>{const none=k!=='orig'&&gg[0]===0&&gg[1]===0&&gg[2]===0;const val=k==='orig'?'—':none?'No change':((gg[0]*p.spp)>=0?'+':'')+(gg[0]*p.spp).toFixed(1);
   return `<button class="${scen===k?'on':''}" data-k="${k}"><div class="t">${SC[k]}</div><div class="g">${val}</div></button>`};
  const st=g.strong;const stv=st[0]*p.spp;
- $('scen').innerHTML=card('orig')+card('box',g.box)+card('swing',g.swing)+card('both',g.both);
+ $('scen').innerHTML=card('orig')+card('swing',g.swing);
  drawHow();
  document.querySelectorAll('#scen button').forEach(b=>b.onclick=()=>{scen=b.dataset.k;drawScen();setupAnim()})}
 function drawHow(){const p=cur,el=$('how');if(!p.what||scen==='orig'){el.innerHTML=scen==='orig'?'<div class="howlead">Pick a scenario above to see where its gain would come from.</div>':'';return}
@@ -391,7 +392,7 @@ function drawHow(){const p=cur,el=$('how');if(!p.what||scen==='orig'){el.innerHT
  el.innerHTML=`<div class="howlead"><b>"${SC[scen]}" gains</b> (${XWN} per PA)</div>
   <div class="hrows">${rows.map(([n,k])=>`<div class="hr"><span class="hn">${n}</span>${bar(pc[k])}<span class="hv">${pc[k]>=0?'+':''}${pc[k].toFixed(1)}</span></div>`).join('')}</div>
   ${it.length?`<ul class="howl">${it.map(x=>`<li class="${x.good===true?'g':x.good===false?'b':'n'}">${x.txt}</li>`).join('')}</ul>`:''}
-  ${scen==='both'&&p.dD_both?depthCallout(p):''}
+  
 `}
 // with the swing changes, where he should stand (deeper = farther back from the front edge of the plate)
 function depthCallout(p){const n=Math.abs(p.dD_both),num=String(Number(n.toFixed(2)))
@@ -563,16 +564,15 @@ window.addEventListener('resize',()=>{drawBars()});
 const LBC=[
  {k:'rank',t:'#',f:(p,i)=>i+1,num:1,nosort:1},
  {k:'name',t:'Player',f:p=>`<div class="pnm" title="${p.name}"><b>${p.name}</b> <span class="muted">${p.bats}</span></div>`,v:p=>p.name},
- {k:'boost_xwoba',t:'Projected boost',f:p=>`<b>${p.boost_xwoba>=0?'+':''}${p.boost_xwoba.toFixed(1)}</b>`,v:p=>p.boost_xwoba,num:1,tip:'Expected gain from his full recommended change, in '+XWN+' points per PA.'},
+ {k:'boost_xwoba',t:'Projected boost',f:p=>`<b>${p.boost_xwoba>=0?'+':''}${p.boost_xwoba.toFixed(1)}</b>`,v:p=>p.boost_xwoba,num:1,tip:'Expected gain from his recommended swing change, in '+XWN+' points per PA.'},
  {k:'accel_pct',t:'Accel %ile',f:p=>ord(pctN(p.accel_pct)),v:p=>p.accel_pct,num:1,tip:'Percentile of h'+DEF.accel.slice(1)},
  {k:'path_eff',t:'Path efficiency',f:p=>`<span class="cellbar" style="width:${Math.round(p.path_eff*60)}px"></span>${ord(pctN(p.path_eff))}`,v:p=>p.path_eff,tip:'Percentile of how little a swing change (length, attack angle, tilt) would add for him.'},
- {k:'stance_eff',t:'Stance efficiency',f:p=>`<span class="cellbar" style="width:${Math.round(p.stance_eff*60)}px;background:#2f9e6e"></span>${ord(pctN(p.stance_eff))}`,v:p=>p.stance_eff,tip:'Percentile of how little a change in depth in the box would add for him.'},
  {k:'top',t:'Biggest change',f:p=>topChange(p),v:p=>topChange(p)},
  {k:'arch',t:'Approach',f:p=>{const a=apOf(p);return a?APC[a.c].name:'<span class="muted">·</span>'},v:p=>{const a=apOf(p);return a?APC[a.c].name:'~'},tip:'His approach archetype: how he swings, misses, hits, and runs, apart from his swing mechanics. Click a player to see his most similar hitters.'},
  {k:'depth',t:'Stance depth',f:p=>p.depth.toFixed(0)+' in',v:p=>p.depth,num:1,tip:DEF.depth},
  {k:'bat_speed',t:'Bat speed',f:p=>p.bat_speed.toFixed(1),v:p=>p.bat_speed,num:1},
 ];
-function topChange(p){const sc={L:1/0.1,aa:1/1,tl:1/1,D:1/1};let best=null;p.levers.forEach(l=>{if(l.change===0)return;const s=Math.abs(l.change)*sc[l.key]*(l.conf==='strong'?3:l.conf==='moderate'?2:1);if(!best||s>best.s)best={l,s}});
+function topChange(p){const sc={L:1/0.1,aa:1/1,tl:1/1,D:1/1};let best=null;p.levers.forEach(l=>{if(l.change===0||l.key==='D')return;const s=Math.abs(l.change)*sc[l.key]*(l.conf==='strong'?3:l.conf==='moderate'?2:1);if(!best||s>best.s)best={l,s}});
  if(!best)return 'No change';const T=LEV[best.l.key];return `${best.l.change>0?T.up:T.down} ${fmt(best.l.change,T.d)}${T.unit}`}
 let lbSort={k:'boost_xwoba',dir:-1},lbSide='';
 // second board: how much of each change is recommended
@@ -584,11 +584,10 @@ const confTag=(p,key)=>{const l=p.levers.find(x=>x.key===key);return l&&l.change
 const LBC2=[
  {k:'rank',t:'#',f:(p,i)=>i+1,num:1,nosort:1},
  {k:'name',t:'Player',f:p=>`<div class="pnm" title="${p.name}"><b>${p.name}</b> <span class="muted">${p.bats}</span></div>`,v:p=>p.name},
- {k:'boost_xwoba',t:'Projected boost',f:p=>`<b>${fmt(p.boost_xwoba,1)}</b>`,v:p=>p.boost_xwoba,num:1,tip:'Expected gain from his full recommended change, in '+XWN+' points per PA.'},
+ {k:'boost_xwoba',t:'Projected boost',f:p=>`<b>${fmt(p.boost_xwoba,1)}</b>`,v:p=>p.boost_xwoba,num:1,tip:'Expected gain from his recommended swing change, in '+XWN+' points per PA.'},
  {k:'c_tl',t:'Swing tilt',f:p=>chgCell(p,'tl'),v:p=>chgVal(p,'tl'),num:1,tip:'Recommended tilt change in degrees. ▲ steeper, ▼ flatter. The small numbers are the range of sizes that are about as good.'},
  {k:'c_aa',t:'Attack angle',f:p=>chgCell(p,'aa'),v:p=>chgVal(p,'aa'),num:1,tip:'Recommended attack angle change in degrees. ▲ more uphill, ▼ flatter.'},
  {k:'c_L',t:'Swing length',f:p=>chgCell(p,'L'),v:p=>chgVal(p,'L'),num:1,tip:'Recommended swing length change in feet. ▲ longer, ▼ shorter.'},
- {k:'c_D',t:'Stance depth',f:p=>chgCell(p,'D'),v:p=>chgVal(p,'D'),num:1,tip:'Recommended change in where he stands, in inches, with his current swing. ▲ deeper, ▼ closer to the front.'},
  {k:'arch',t:'Approach',f:p=>{const a=apOf(p);return a?APC[a.c].name:'<span class="muted">·</span>'},v:p=>{const a=apOf(p);return a?APC[a.c].name:'~'}},
 ]
 if(!AP){for(const C of [LBC,LBC2]){const i=C.findIndex(c=>c.k==='arch');if(i>=0)C.splice(i,1)}}
