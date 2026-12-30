@@ -58,7 +58,7 @@ h2{font-size:17px;margin:0 0 10px;letter-spacing:-.01em}
 .dotsw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .barhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.barhead>div:first-child{flex:1;min-width:0}#barlev{flex-shrink:0}#barlev button{white-space:nowrap}@media(max-width:640px){.barhead{flex-wrap:wrap}.barhead>div:first-child{flex:1 1 100%}#barlev{flex-shrink:1;margin-left:0;overflow-x:auto;max-width:100%}}#barlev{margin-left:auto}.barhead h2{margin-bottom:6px}
 .h2sub{font-size:13.5px;color:var(--ink2);margin:-4px 0 12px}
-.scen{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 12px}.scenote{grid-column:1/-1;font-size:12.5px;color:var(--ink2);background:#f6f9fe;border:1px solid #dbe7f7;border-radius:10px;padding:8px 12px}@media(max-width:620px){.scen{grid-template-columns:repeat(2,1fr)}}
+.scen{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 12px}.scenote{grid-column:1/-1;font-size:12.5px;color:var(--ink2);background:#f6f9fe;border:1px solid #dbe7f7;border-radius:10px;padding:8px 12px}@media(max-width:620px){.scen{grid-template-columns:repeat(2,1fr)}.scen button:last-child{grid-column:1/-1}}
 .scen button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.scen button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .scen .t{font-size:12.5px;color:var(--ink2);font-weight:600}.scen .g{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}.scen .s{font-size:11.5px;color:var(--ink3)}
 .lever{border-top:1px solid var(--line);padding:12px 0}.lever:first-of-type{border-top:0;padding-top:2px}
@@ -147,7 +147,7 @@ table.lbt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px}.
 </main>
 <footer class="wrap" id="foot"></footer>
 <div id="gtip" role="tooltip"></div>
-<script src="data.js?v=1798623887"></script>
+<script src="data.js?v=1798625494"></script>
 <script>
 const ALL=window.SWINGLAB_DATA||null;
 const XWM=(()=>{if(!ALL.modes)return null;let m=new URLSearchParams(location.search).get('xw');try{if(!m)m=localStorage.getItem('xwmode')}catch(e){}
@@ -159,7 +159,7 @@ for(const k in ALL.swings||{}){const s=ALL.swings[k];if(Array.isArray(s))continu
 // generated swings: template + his bend (per 1 sd of each feature), scaled to his height, bones put back
 // to the template's lengths, placed at his stance. Same steps, in the same order, as SwingGen in build_site.py
 const GENB=ALL.gen?(()=>{const b=atob(ALL.gen.B),o=new Float32Array(b.length/2);for(let i=0;i<o.length;i++){let v=b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;o[i]=v/1e4}return o})():null
-function genSwing(an,useRec){const S=ALL.swings[an.tpl],z=useRec?an.rec:an.now,k=an.k,n=S.fr.length,w=S.fr[0].length,nj=w/3,tr=ALL.gen.tree,[hl,hr]=ALL.gen.hands
+function genSwing(an,useRec){const S=ALL.swings[an.tpl],z=Array.isArray(useRec)?useRec:useRec?an.rec:an.now,k=an.k,n=S.fr.length,w=S.fr[0].length,nj=w/3,tr=ALL.gen.tree,[hl,hr]=ALL.gen.hands
  const out=[];for(let f=0;f<n;f++){const r=S.fr[f],F=[];for(let j=0;j<nj;j++){const p=[0,0,0];for(let a=0;a<3;a++){const c=j*3+a;let v=r[c]/100;for(let q=0;q<z.length;q++)v+=z[q]*GENB[q*n*w+f*w+c];p[a]=v*k}F.push(p)}
   const bl=S.bl.map(v=>v*k),nt=tr.length,un=v=>{const d=Math.hypot(v[0],v[1],v[2])||1e-9;return [v[0]/d,v[1]/d,v[2]/d]}
   tr.forEach(([a,b],i)=>{const u=un(sub(F[b],F[a]));F[b]=add(F[a],mul(u,bl[i]))})                 // legs and torso
@@ -373,12 +373,12 @@ function show(p,push=true,side){
  drawScen();setupAnim();drawBars();
  document.title=`${p.name} · Swing Path Lab`;
 }
-const SC={orig:'Original',swing:'Recommended'};
+const SC={orig:'Original',L:'Swing length',aa:'Attack angle',tl:'Swing tilt',swing:'All recommended'};
 function drawScen(){const p=cur;const g=p.gains;
  const card=(k,gg)=>{const none=k!=='orig'&&gg[0]===0&&gg[1]===0&&gg[2]===0;const val=k==='orig'?'—':none?'No change':((gg[0]*p.spp)>=0?'+':'')+(gg[0]*p.spp).toFixed(1);
   return `<button class="${scen===k?'on':''}" data-k="${k}"><div class="t">${SC[k]}</div><div class="g">${val}</div></button>`};
  const st=g.strong;const stv=st[0]*p.spp;
- $('scen').innerHTML=card('orig')+card('swing',g.swing);
+ $('scen').innerHTML=['orig','L','aa','tl','swing'].filter(k=>k==='orig'||g[k]).map(k=>card(k,g[k])).join('');
  drawHow();
  document.querySelectorAll('#scen button').forEach(b=>b.onclick=()=>{scen=b.dataset.k;drawScen();setupAnim()})}
 function drawHow(){const p=cur,el=$('how');if(!p.what||scen==='orig'){el.innerHTML=scen==='orig'?'<div class="howlead">Pick a scenario above to see where its gain would come from.</div>':'';return}
@@ -404,16 +404,12 @@ const A={now:null,tgt:null,t:0,playing:true,speed:.25,yaw:0,pitch:.12,view:'face
 const VIEWS={face:[Math.PI/2,.12],b1:[0,.04],b3:[Math.PI,.04],top:[-Math.PI/2,1.35],behind:[-Math.PI/2,0]};
 function prep(fr,mir,extraX){const sx=extraX||0;return fr.map(F=>F.map(p=>[p[0]+sx,(mir?-1:1)*p[1],p[2]]))}
 function setupAnim(){const p=cur,mir=p.bats==='L';
- const dD=p.levers[3].change, dDboth=p.dD_both;
- const an=p.anim,G0=genSwing(an,false),swSame=an.now.every((v,i)=>v===an.rec[i]),G1=swSame?G0:genSwing(an,true);
+ // target swing for the chosen scenario: all recommended changes, or one change by itself
+ const an=p.anim,G0=genSwing(an,false);
  A.now=prep(G0,mir);
- let tgt;
- if(scen==='orig'){tgt=null}
- else if(scen==='box'){tgt=prep(G0,mir,-dD*0.0254)}
- else if(scen==='swing'){tgt=prep(G1,mir)}
- else{tgt=prep(G1,mir,-dDboth*0.0254)}
- const noChange=scen==='orig'||(scen==='box'&&dD===0)||(scen==='swing'&&swSame)||(scen==='both'&&swSame&&dDboth===0);
- A.same=noChange;A.tgt=noChange?A.now:tgt;
+ const z=scen==='orig'?null:scen==='swing'?an.rec:(an[scen]||null);
+ const noChange=!z||z.every((v,i)=>v===an.now[i]);
+ A.same=noChange;A.tgt=noChange?A.now:prep(genSwing(an,z),mir);
  if(A.hl==='aa'||A.hl==='tl')hlView();
  $('anim-cap').innerHTML=`<b>Note:</b> this is not the hitter's exact swing. It's a swing built to match his height, bat speed, swing length, attack angle, and tilt, using Driveline's open-source motion capture swings as the model for how a body moves.`
  setView(A.view);A.t=0}
@@ -457,8 +453,8 @@ function drawScene(){const c=$('cv');const r=c.getBoundingClientRect(),dpr=windo
  later.forEach(f=>f());
  x.fillStyle='#8b919c';x.font='12px system-ui';const ms=((tf*(A.now.length-1)-CONTACT)/D.fps*1000);x.fillText(ms<0?`${Math.round(-ms)} ms before contact`:ms<1?'contact':`${Math.round(ms)} ms after contact`,10,H-10)}
 // highlight: the hitter's own attack angle or tilt, drawn through the contact point (true angles in 3D)
-function drawHLlen(x,T,S,col,which,stack){const p=cur,L=Object.fromEntries(p.levers.map(l=>[l.key,l.change])),sw=scen==='swing'||scen==='both'
- const val=p.length+(which==='tgt'&&sw?L.L:0),ss=k=>S[k][J.sweet_spot]
+function drawHLlen(x,T,S,col,which,stack){const p=cur,L=Object.fromEntries(p.levers.map(l=>[l.key,l.change])),sw=k=>scen==='swing'||scen===k
+ const val=p.length+(which==='tgt'&&sw('L')?L.L:0),ss=k=>S[k][J.sweet_spot]
  // start of the swing: the last frame before contact where the bat head is still nearly at rest
  const sp=k=>len(sub(ss(Math.min(S.length-1,k+1)),ss(k)))*D.fps,vC=sp(CONTACT-1);let st=CONTACT-1;while(st>0&&sp(st-1)>vC*.12)st--
  x.save();x.lineCap='round';x.lineJoin='round';x.strokeStyle=col;x.lineWidth=7;x.globalAlpha=.85;x.beginPath()
@@ -482,9 +478,9 @@ function swingGeo(S){const P=k=>S[k][J.sweet_spot],pts=[0,1,2,3,4].map(i=>P(CONT
  const up=[n[0]*n[2]*-1,n[1]*n[2]*-1,1-n[2]*n[2]],s_=nrm(up),g=nrm([s_[0],s_[1],0]) // steepest line in the plane, and the ground under it
  const v=sub(P(CONTACT+1),P(CONTACT-1)),vg=nrm([v[0],v[1],0])
  return {tilt:{dir:s_,flat:g,deg:Math.acos(Math.min(1,n[2]))*180/Math.PI,view:h},aa:{dir:nrm(v),flat:vg,deg:Math.asin(nrm(v)[2])*180/Math.PI,view:vg}}}
-function drawHL(x,T,S,col,which,stack){if(A.hl==='L')return drawHLlen(x,T,S,col,which,stack);const p=cur,L=Object.fromEntries(p.levers.map(l=>[l.key,l.change])),sw=scen==='swing'||scen==='both'
+function drawHL(x,T,S,col,which,stack){if(A.hl==='L')return drawHLlen(x,T,S,col,which,stack);const p=cur,L=Object.fromEntries(p.levers.map(l=>[l.key,l.change])),sw=k=>scen==='swing'||scen===k
  const c0=S[CONTACT][J.sweet_spot],geo=swingGeo(S)[A.hl==='aa'?'aa':'tilt'],dir=geo.dir,flat=geo.flat,th=Math.atan2(dir[2],Math.hypot(dir[0],dir[1]))
- const val=A.hl==='aa'?p.aa+(which==='tgt'&&sw?L.aa:0):p.tilt+(which==='tgt'&&sw?L.tl:0),len=.55
+ const val=A.hl==='aa'?p.aa+(which==='tgt'&&sw('aa')?L.aa:0):p.tilt+(which==='tgt'&&sw('tl')?L.tl:0),len=.55
  const P=v=>T(add(c0,mul(v,len))),M=v=>T(add(c0,mul(v,-len*.35))),o=T(c0)
  x.save();x.lineCap='round';x.setLineDash([5,5]);x.strokeStyle='#7d838d';x.lineWidth=1.6;x.beginPath();const f1=M(flat),f2=P(flat);x.moveTo(f1[0],f1[1]);x.lineTo(f2[0],f2[1]);x.stroke();x.setLineDash([])
  x.strokeStyle=col;x.lineWidth=4;x.beginPath();const a1=M(dir),a2=P(dir);x.moveTo(a1[0],a1[1]);x.lineTo(a2[0],a2[1]);x.stroke()
